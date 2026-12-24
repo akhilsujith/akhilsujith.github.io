@@ -171,7 +171,7 @@ const STORES=[
 const COLS=[["sky","Sky Blue"],["silver","Silver"],["starlight","Starlight"],["midnight","Midnight"]];
 const VARS=["16GB / 512GB","16GB / 1TB","24GB / 512GB","24GB / 1TB"];
 const STAT=[["","Not called yet"],["ok","Called"],["na","No answer"],["back","Call back later"],["out","Doesn't sell it"]];
-const NOTE={M6:"As of mid-December 2026 Apple had not announced an M6 MacBook Air. If a store quotes you a price, ask which chip it is.",M5:"The 15-inch Air on sale now. Prices you save here stay separate from M6."};
+const NOTE={M6:"Checked 24 Dec 2026: Apple India sells this Air only with the M5 chip. If a store quotes an M6, ask them to confirm the chip.",M5:"Apple India charges ₹1,79,900 for this model, with up to ₹15,000 card cashback on selected Macs (checked 24 Dec 2026)."};
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const inr=n=>"₹"+n.toLocaleString("en-IN"),num=s=>+String(s??"").replace(/\.\d{0,2}$/,"").replace(/\D/g,"")||0;
 const KEY="kochi-macbook",PK=KEY+"-view",ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
