@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kochi MacBook prices</title>
-<meta name="claude:search" content="A price tracker for comparing the 15-inch MacBook Air (16GB, 512GB) across stores in Kochi. You call each store, then record its price, credit card discount, colours and variants in stock. A drawn MacBook at the top shows the lowest price for the colour you pick. Also a call list, store comparison or quote tracker.">
+<meta name="claude:search" content="A price tracker for comparing the 15-inch M5 MacBook Air (16GB, 512GB) across stores in Kochi. You call each store, then record its price, credit card discount, colours and variants in stock. A drawn MacBook at the top shows the lowest price for the colour you pick. Also a call list, store comparison or quote tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,7 +89,6 @@ footer{padding-block:28px 60px;color:var(--soft);font-size:14px}
 @media(max-width:640px){
 header{padding-top:16px}.top{grid-template-columns:minmax(0,1fr);gap:14px}.ctl{padding-bottom:0;gap:10px}
 h1{font-size:27px}.ctl legend{margin-bottom:4px}
-#chips{display:grid;grid-template-columns:1fr 1fr}#chips label{justify-content:center}
 #cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #cols label{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:4px 2px;font-size:13px;border-radius:12px;text-align:center;line-height:1.1}
 .scr{margin-inline:5%;padding:8px 8px 10px;border-radius:14px 14px 0 0}.scr::before{display:none}
@@ -107,9 +106,8 @@ h2{font-size:22px;margin-top:20px}.nm{font-size:17px}.pr{font-size:19px}.pr.none
 <body>
 <header class="band"><div class="top">
   <div class="ctl">
-    <h1>15-inch MacBook Air prices in Kochi</h1>
+    <h1>15-inch M5 MacBook Air prices in Kochi</h1>
     <p>16GB memory, 512GB storage</p>
-    <fieldset><legend>Chip</legend><div class="pick" id="chips"></div></fieldset>
     <fieldset><legend>Colour you want</legend><div class="pick" id="cols"></div></fieldset>
     <p class="note" id="chipnote"></p>
   </div>
@@ -171,16 +169,17 @@ const STORES=[
 const COLS=[["sky","Sky Blue"],["silver","Silver"],["starlight","Starlight"],["midnight","Midnight"]];
 const VARS=["16GB / 512GB","16GB / 1TB","24GB / 512GB","24GB / 1TB"];
 const STAT=[["","Not called yet"],["ok","Called"],["na","No answer"],["back","Call back later"],["out","Doesn't sell it"]];
-const NOTE={M6:"Checked 24 Dec 2026: Apple India sells this Air only with the M5 chip. If a store quotes an M6, ask them to confirm the chip.",M5:"Apple India charges ₹1,79,900 for this model, with up to ₹15,000 card cashback on selected Macs (checked 24 Dec 2026)."};
+const NOTE="Apple India charges ₹1,79,900 for this model, with up to ₹15,000 card cashback on selected Macs (checked 24 Dec 2026).";
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const inr=n=>"₹"+n.toLocaleString("en-IN"),num=s=>+String(s??"").replace(/\.\d{0,2}$/,"").replace(/\D/g,"")||0;
 const KEY="kochi-macbook",PK=KEY+"-view",ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
-let view=Object.assign({chip:"M6",col:"any",sort:"mine",show:"all",inc:true},ls.get(PK)),docs={},db=null,ready=false,undo=null,tt;
+let view=Object.assign({col:"any",sort:"mine",show:"all",inc:true},ls.get(PK)),docs={},db=null,ready=false,undo=null,tt;
 const open=new Set(),timers={},busy={};
 
 /* data */
 const all=()=>[...STORES.map(s=>({...s,...docs[s.id]?.info})),...Object.entries(docs).filter(([,d])=>d.custom).map(([id,d])=>({id,mine:1,...d.info}))].filter(s=>!docs[s.id]?.gone);
-const quote=id=>docs[id]?.[view.chip]||{};
+/* prices typed before the page became M5 only were stored under M6 */
+const quote=id=>docs[id]?.M5||docs[id]?.M6||{};
 const valid=q=>num(q.price)>=10000;
 const net=q=>num(q.price)-(view.inc&&q.cc==="yes"?Math.min(num(q.off),num(q.price)):0);
 const hasCol=q=>view.col==="any"||!!q.cols?.includes(view.col);
@@ -191,7 +190,7 @@ const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15
 const link=u=>/^https:\/\//.test(u||"")?u:"";
 
 function edit(id,fn){const d=structuredClone(docs[id]||{});fn(d);docs[id]=d;save(id)}
-function editQ(id,k,v){edit(id,d=>{const q=d[view.chip]=d[view.chip]||{};q[k]=v;q.at=Date.now();if(k==="price"&&v&&!q.stat)q.stat="ok"})}
+function editQ(id,k,v){edit(id,d=>{const q=d.M5=d.M5||d.M6||{};delete d.M6;q[k]=v;q.at=Date.now();if(k==="price"&&v&&!q.stat)q.stat="ok"})}
 function save(id){
   if(!db){say(ls.set(KEY,docs)?"Saved in this browser":"This browser is blocking storage, so changes will be lost when you close the page",!ls.get(KEY));return}
   clearTimeout(timers[id]);say("Saving…");timers[id]=setTimeout(()=>push(id),500)}
@@ -222,7 +221,7 @@ function edHTML(s){
   const q=quote(s.id),i=s.id,m=link(s.m),r=(k,v,l,on)=>`<label><input type="radio" name="${k}-${i}" id="${k}-${v}-${i}" data-q="${k}" value="${v}" ${on?"checked":""}>${l}</label>`,
   c=(k,v,l,x)=>`<label><input type="checkbox" id="${k}-${x}-${i}" data-l="${k}" value="${esc(v)}" ${q[k]?.includes(v)?"checked":""}>${l}</label>`;
   return `<div class="wide row">${s.p?`<a class="btn go" href="${tel(s.p)}">Call ${esc(nice(s.p))}</a><button type="button" data-act="num">Copy number</button>`:"<span>No phone number yet. Add it under Store details.</span>"}${m?`<a class="btn" href="${esc(m)}" target="_blank" rel="noopener">Open map</a>`:""}</div>
-  <div><label class="lab" for="price-${i}">${view.chip} price, 16GB / 512GB (₹)</label><input type="text" inputmode="numeric" id="price-${i}" data-q="price" value="${esc(num(q.price)?num(q.price).toLocaleString("en-IN"):q.price)}" autocomplete="off"><p class="err"></p></div>
+  <div><label class="lab" for="price-${i}">Price, 16GB / 512GB (₹)</label><input type="text" inputmode="numeric" id="price-${i}" data-q="price" value="${esc(num(q.price)?num(q.price).toLocaleString("en-IN"):q.price)}" autocomplete="off"><p class="err"></p></div>
   <div><label class="lab" for="stat-${i}">Call status</label><select id="stat-${i}" data-q="stat">${STAT.map(x=>`<option value="${x[0]}" ${x[0]===(q.stat||"")?"selected":""}>${x[1]}</option>`).join("")}</select></div>
   <fieldset><legend>Credit card discount</legend><div class="tog">${r("cc","yes","Yes",q.cc==="yes")}${r("cc","no","No",q.cc==="no")}${r("cc","","Not asked",!q.cc)}</div></fieldset>
   <div class="sub"><div><label class="lab" for="off-${i}">Discount (₹)</label><input type="text" inputmode="numeric" id="off-${i}" data-q="off" value="${esc(num(q.off)?num(q.off).toLocaleString("en-IN"):q.off)}" autocomplete="off"></div><div><label class="lab" for="bank-${i}">Bank or card</label><input type="text" id="bank-${i}" data-q="bank" value="${esc(q.bank)}" autocomplete="off"></div></div>
@@ -236,11 +235,11 @@ function edHTML(s){
 function head(){
   const b=best(),c=COLS.find(x=>x[0]===view.col);
   document.documentElement.dataset.c=view.col;
-  $("b1").textContent=`Lowest ${view.chip} price${c?" in "+c[1]:""}`;
+  $("b1").textContent=`Lowest price${c?" in "+c[1]:""}`;
   $("b2").textContent=b?inr(net(b[1])):"None yet";
   const n=all().filter(s=>valid(quote(s.id))).length,tot=all().length;
   $("b3").textContent=(b?`${b[0].n}${b[0].a?", "+b[0].a:""}. `:"")+`${n} of ${tot} stores priced`;
-  $("chipnote").textContent=NOTE[view.chip]}
+  $("chipnote").textContent=NOTE}
 function list(){
   const f=$("q").value.trim().toLowerCase();
   let r=all().filter(s=>{const q=quote(s.id);
@@ -258,11 +257,10 @@ function toast(t,fn){$("tmsg").textContent=t;undo=fn;$("undo").hidden=!fn;$("toa
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast("Copying was blocked by the browser")}}
 
 /* controls */
-$("chips").innerHTML=["M6","M5"].map(c=>`<label><input type="radio" name="chip" id="chip-${c}" value="${c}" ${view.chip===c?"checked":""}>${c}</label>`).join("");
 $("cols").innerHTML=[["any","Any"],...COLS].map(c=>`<label><input type="radio" name="col" id="col-${c[0]}" value="${c[0]}" ${view.col===c[0]?"checked":""}>${c[0]==="any"?"":`<i class="dot ${c[0]}"></i>`}${c[1]}</label>`).join("");
 $("sort").value=view.sort;$("show").value=view.show;$("inc").checked=view.inc;
 const setV=(k,v)=>{view[k]=v;ls.set(PK,view);if(ready)list()};
-$("chips").onchange=e=>setV("chip",e.target.value);$("cols").onchange=e=>setV("col",e.target.value);
+$("cols").onchange=e=>setV("col",e.target.value);
 $("sort").onchange=e=>setV("sort",e.target.value);$("show").onchange=e=>setV("show",e.target.value);$("inc").onchange=e=>setV("inc",e.target.checked);
 $("q").oninput=()=>ready&&list();
 $("undo").onclick=()=>{undo?.();$("toast").hidden=true};
@@ -287,7 +285,7 @@ $("add").onsubmit=e=>{e.preventDefault();if(!ready)return;const id="own-"+Date.n
   open.add(id);$("add").reset();$("add").hidden=true;$("q").value="";list();document.querySelector(`[data-id="${id}"]`).scrollIntoView({block:"center"})};
 $("copy").onclick=()=>{const r=all().map(s=>[s,quote(s.id)]).filter(x=>valid(x[1])).sort((a,b)=>net(a[1])-net(b[1]));
   if(!r.length)return toast("No prices to copy yet");
-  copy(`15-inch MacBook Air ${view.chip}, 16GB/512GB, Kochi\n`+r.map(([s,q],n)=>`${n+1}. ${s.n}${s.a?" ("+s.a+")":""}: ${inr(num(q.price))}${q.cc==="yes"?`, card discount${num(q.off)?" "+inr(num(q.off)):""}${q.bank?" "+q.bank:""}`:""}${q.cols?.length?", "+COLS.filter(c=>q.cols.includes(c[0])).map(c=>c[1]).join("/"):""}`).join("\n"),"Prices copied")};
+  copy(`15-inch MacBook Air M5, 16GB/512GB, Kochi\n`+r.map(([s,q],n)=>`${n+1}. ${s.n}${s.a?" ("+s.a+")":""}: ${inr(num(q.price))}${q.cc==="yes"?`, card discount${num(q.off)?" "+inr(num(q.off)):""}${q.bank?" "+q.bank:""}`:""}${q.cols?.length?", "+COLS.filter(c=>q.cols.includes(c[0])).map(c=>c[1]).join("/"):""}`).join("\n"),"Prices copied")};
 
 /* start: shared database when opened in Claude, this browser's storage anywhere else */
 function local(msg){docs=ls.get(KEY)||{};ready=true;say(msg);list()}
