@@ -52,7 +52,9 @@ button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-r
 .go{background:var(--act);border-color:var(--act);color:var(--on)}
 .check{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
 .check input{width:20px;height:20px;accent-color:var(--act);margin:0}
-#state{font-size:14px;color:var(--soft);padding-top:12px}
+.syn{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:10px}
+#state{font-size:14px;color:var(--soft)}
+#syn{background:var(--fill);border-radius:14px;padding:16px;margin-top:10px;display:grid;gap:10px}#syn[hidden],#synb[hidden],#syn button[hidden]{display:none}
 #state.bad{color:var(--warn);font-weight:600}
 h2{font-size:24px;line-height:1.2;font-weight:800;margin:30px 0 4px}
 h2 small{font-size:15px;font-weight:500;color:var(--soft);margin-left:6px}
@@ -134,10 +136,16 @@ h2{font-size:22px;margin-top:20px}.nm{font-size:17px}.pr{font-size:19px}.pr.none
     </div>
     <div class="row" style="margin-top:14px"><button class="go">Save store</button><button type="button" id="addx">Cancel</button></div>
   </form>
-  <p id="state" role="status">Loading saved prices…</p>
+  <div class="syn"><p id="state" role="status">Loading saved prices…</p><button id="synb" type="button" hidden>Sync</button></div>
+  <form id="syn" hidden>
+    <label class="lab" for="code">Sync code</label>
+    <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="note" id="synnote">Enter the same code on your phone and laptop to see the same prices on both.</p>
+    <div class="row"><button class="go">Turn on sync</button><button type="button" id="synl" hidden>Copy link for another device</button><button type="button" id="syno" hidden>Turn off on this device</button><button type="button" id="synx">Close</button></div>
+  </form>
   <div id="list"></div>
 </main>
-<footer class="band"><p>Store numbers and addresses come from Google Maps listings. Prices are only what you enter after calling.</p></footer>
+<footer class="band"><p>Store numbers and addresses come from Google Maps listings. Prices are only what you enter after calling, and only devices with your sync code can see them.</p></footer>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 <script>
 {
@@ -175,6 +183,7 @@ const inr=n=>"₹"+n.toLocaleString("en-IN"),num=s=>+String(s??"").replace(/\.\d
 const KEY="kochi-macbook",PK=KEY+"-view",ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 let view=Object.assign({col:"any",sort:"mine",show:"all",inc:true},ls.get(PK)),docs={},db=null,ready=false,undo=null,tt;
 const open=new Set(),timers={},busy={};
+const API="https://price-sync-production.up.railway.app",CK=KEY+"-code";let code="",pulling=null;
 
 /* data */
 const all=()=>[...STORES.map(s=>({...s,...docs[s.id]?.info})),...Object.entries(docs).filter(([,d])=>d.custom).map(([id,d])=>({id,mine:1,...d.info}))].filter(s=>!docs[s.id]?.gone);
@@ -189,10 +198,15 @@ const tel=p=>"tel:"+String(p).replace(/[^+\d]/g,""),nice=p=>String(p).replace(/^
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.400 11.400 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.6 3.600a1 1 0 0 1-.25 1z"/></svg>';
 const link=u=>/^https:\/\//.test(u||"")?u:"";
 
-function edit(id,fn){const d=structuredClone(docs[id]||{});fn(d);docs[id]=d;save(id)}
+/* t orders edits between devices; always above the last one seen, even if a clock is wrong */
+const stamp=d=>d?.t||d?.M5?.at||d?.M6?.at||(d?1:0);
+function edit(id,fn){const d=structuredClone(docs[id]||{});fn(d);d.t=Math.max(Date.now(),stamp(docs[id])+1);docs[id]=d;save(id)}
 function editQ(id,k,v){edit(id,d=>{const q=d.M5=d.M5||d.M6||{};delete d.M6;q[k]=v;q.at=Date.now();if(k==="price"&&v&&!q.stat)q.stat="ok"})}
 function save(id){
-  if(!db){say(ls.set(KEY,docs)?"Saved in this browser":"This browser is blocking storage, so changes will be lost when you close the page",!ls.get(KEY));return}
+  if(!db){const ok=ls.set(KEY,docs);
+    if(code){say("Syncing…");clearTimeout(timers.sync);timers.sync=setTimeout(sync,600)}
+    else say(ok?"Saved in this browser":"This browser is blocking storage, so changes will be lost when you close the page",!ok);
+    return}
   clearTimeout(timers[id]);say("Saving…");timers[id]=setTimeout(()=>push(id),500)}
 async function push(id){
   if(busy[id]){busy[id]=2;return}
@@ -200,6 +214,23 @@ async function push(id){
   try{await db.doc("stores/"+id).set(docs[id]);if(busy[id]===1&&!Object.keys(timers).length)say("Saved")}
   catch(e){say("Not saved. Check your connection, then change the field again.",true)}
   const again=busy[id]===2;delete busy[id];if(again)push(id)}
+/* sync: this browser always keeps its own copy, then swaps whatever is newer with the server */
+const call=(path,o={})=>fetch(API+path,{...o,cache:"no-store",headers:{authorization:"Bearer "+code,...(o.body?{"content-type":"application/json"}:{})},signal:AbortSignal.timeout(15000)}).then(async x=>{if(!x.ok)throw Object.assign(Error(),{status:x.status});return x.json()});
+function sync(){return pulling=(pulling||Promise.resolve()).then(run)}
+async function run(){
+  if(!code)return;const used=code;
+  try{
+    const far=await call("/stores");if(code!==used)return;
+    let got=false;
+    for(const id in far)if(stamp(far[id])>stamp(docs[id])){docs[id]=far[id];got=true}
+    if(got){ls.set(KEY,docs);if(typing())sums();else list()}
+    for(const id of Object.keys(docs))if(stamp(docs[id])>stamp(far[id])){const d=docs[id];await call("/stores/"+id,{method:"PUT",body:JSON.stringify({...d,t:stamp(d)})})}
+    say("Synced at "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}))
+  }catch(e){if(code!==used)return;
+    say(e.status===401?"That sync code wasn't accepted. Prices are saved on this device only.":"Can't reach the sync service. Prices are safe on this device and will sync later.",true)}}
+function setCode(c){code=c;if(c)ls.set(CK,c);else try{localStorage.removeItem(CK)}catch{}
+  $("synl").hidden=$("syno").hidden=!c;$("synb").textContent=c?"Sync settings":"Turn on sync"}
+const tidy=s=>{const c=s.toUpperCase().replace(/[^A-Z0-9]/g,"");return c.match(/.{1,4}/g)?.join("-")||""};
 function say(t,bad){$("state").textContent=t;$("state").classList.toggle("bad",!!bad)}
 
 /* drawing */
@@ -287,12 +318,25 @@ $("copy").onclick=()=>{const r=all().map(s=>[s,quote(s.id)]).filter(x=>valid(x[1
   if(!r.length)return toast("No prices to copy yet");
   copy(`15-inch MacBook Air M5, 16GB/512GB, Kochi\n`+r.map(([s,q],n)=>`${n+1}. ${s.n}${s.a?" ("+s.a+")":""}: ${inr(num(q.price))}${q.cc==="yes"?`, card discount${num(q.off)?" "+inr(num(q.off)):""}${q.bank?" "+q.bank:""}`:""}${q.cols?.length?", "+COLS.filter(c=>q.cols.includes(c[0])).map(c=>c[1]).join("/"):""}`).join("\n"),"Prices copied")};
 
+$("synb").onclick=()=>{$("syn").hidden=!$("syn").hidden;$("code").value=code;if(!$("syn").hidden)$("code").focus()};
+$("synx").onclick=()=>$("syn").hidden=true;
+$("syn").onsubmit=e=>{e.preventDefault();const c=tidy($("code").value);if(!c)return;setCode(c);$("syn").hidden=true;say("Syncing…");sync()};
+$("synl").onclick=()=>copy(location.origin+location.pathname+"#sync="+code,"Private link copied. Open it on your other device.");
+$("syno").onclick=()=>{setCode("");$("syn").hidden=true;say("Sync is off. Prices are saved in this browser only.")};
 /* start: shared database when opened in Claude, this browser's storage anywhere else */
-function local(msg){docs=ls.get(KEY)||{};ready=true;say(msg);list()}
+function local(msg,web){docs=ls.get(KEY)||{};ready=true;say(msg);list();
+  if(!web)return;
+  /* a private link carries the code after #, which browsers never send to a server */
+  const take=()=>{const h=location.hash.match(/^#sync=([\w-]+)/);if(!h)return false;setCode(tidy(h[1]));history.replaceState(null,"",location.pathname);return true};
+  $("synb").hidden=false;if(!take())setCode(ls.get(CK)||"");
+  if(code){say("Syncing…");sync()}
+  addEventListener("hashchange",()=>{if(take()){say("Syncing…");sync()}});
+  const again=()=>{if(code&&!document.hidden)sync()};
+  addEventListener("online",again);document.addEventListener("visibilitychange",again);setInterval(again,20000)}
 async function start(old){
   (old.open||[]).forEach(i=>open.add(i));
   if(old.add?.some(Boolean)){["an","aa","ap","am"].forEach((i,n)=>$(i).value=old.add[n]);$("add").hidden=false}
-  if(!window.claude?.use)return local("Prices are saved in this browser only");
+  if(!window.claude?.use)return local("Prices are saved in this browser only",true);
   const slow=setTimeout(()=>say("Still connecting to your saved prices. Reload the page if this doesn't clear.",true),10000);
   const d=await window.claude.use("db").catch(()=>null);
   if(!d){clearTimeout(slow);return local("Prices are saved in this browser only")}
