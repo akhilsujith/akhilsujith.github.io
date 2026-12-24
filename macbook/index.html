@@ -58,7 +58,7 @@ h2{font-size:24px;line-height:1.2;font-weight:800;margin:30px 0 4px}
 h2 small{font-size:15px;font-weight:500;color:var(--soft);margin-left:6px}
 /* stores */
 details.s{border-bottom:1px solid var(--line)}
-details.s>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;align-items:center}
+details.s>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;padding:14px 0;align-items:center}
 summary::-webkit-details-marker{display:none}
 .nm{font-weight:700;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
 .ar{color:var(--soft);font-size:14px}
@@ -68,6 +68,7 @@ summary::-webkit-details-marker{display:none}
 .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;align-items:center}
 .tags:empty{display:none}
 .tags span{display:inline-flex;gap:5px;align-items:center}.tags .dot{width:14px;height:14px}
+.call{gap:7px;border-radius:24px;min-height:48px;padding:0 16px 0 13px}.call svg{width:19px;height:19px;fill:currentColor;flex:none}
 .best{background:var(--act);color:var(--on);border-radius:6px;padding:1px 8px;font-weight:700}
 .no{color:var(--warn);font-weight:600}
 .dim .nm,.dim .pr{color:var(--soft)}
@@ -85,7 +86,21 @@ summary::-webkit-details-marker{display:none}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
 #toast[hidden]{display:none}#toast button{background:transparent;color:inherit;border-color:currentColor}
 footer{padding-block:28px 60px;color:var(--soft);font-size:14px}
-@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.ctl{padding-bottom:0}.ed,.sub{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+header{padding-top:16px}.top{grid-template-columns:minmax(0,1fr);gap:14px}.ctl{padding-bottom:0;gap:10px}
+h1{font-size:27px}.ctl legend{margin-bottom:4px}
+#chips{display:grid;grid-template-columns:1fr 1fr}#chips label{justify-content:center}
+#cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#cols label{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:4px 2px;font-size:13px;border-radius:12px;text-align:center;line-height:1.1}
+.scr{margin-inline:5%;padding:8px 8px 10px;border-radius:14px 14px 0 0}.scr::before{display:none}
+.wall{aspect-ratio:auto;padding:14px 16px;gap:2px}.wall b{font-size:36px}.wall span{font-size:15px;line-height:1.35}.deck{height:14px}
+.bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:16px}.bar .grow,.bar .check{grid-column:1/-1}
+h2{font-size:22px;margin-top:20px}.nm{font-size:17px}.pr{font-size:19px}.pr.none{font-size:14px;white-space:normal;max-width:76px}
+.pr small{white-space:normal;max-width:92px;margin-left:auto}
+.ed{margin-inline:-6px;padding:14px}.ed,.sub{grid-template-columns:minmax(0,1fr)}.ed>.sub{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ed .tog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ed .tog:has([data-q=cc]){grid-template-columns:repeat(3,minmax(0,1fr))}.ed .tog label{justify-content:center;min-height:48px;padding:0 8px;line-height:1.15}
+.ed input[type=text],.ed select{min-height:50px}.ed .go{flex:1 1 100%;min-height:50px}.ed .row .btn:not(.go),.ed .row [data-act=num]{flex:1}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -171,6 +186,8 @@ const net=q=>num(q.price)-(view.inc&&q.cc==="yes"?Math.min(num(q.off),num(q.pric
 const hasCol=q=>view.col==="any"||!!q.cols?.includes(view.col);
 const eligible=q=>valid(q)&&q.stat!=="out"&&hasCol(q);
 const best=()=>all().map(s=>[s,quote(s.id)]).filter(([,q])=>eligible(q)).sort((a,b)=>net(a[1])-net(b[1]))[0];
+const tel=p=>"tel:"+String(p).replace(/[^+\d]/g,""),nice=p=>String(p).replace(/^\+91(\d{5})(\d{5})$/,"+91 $1 $2");
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.400 11.400 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.6 3.600a1 1 0 0 1-.25 1z"/></svg>';
 const link=u=>/^https:\/\//.test(u||"")?u:"";
 
 function edit(id,fn){const d=structuredClone(docs[id]||{});fn(d);docs[id]=d;save(id)}
@@ -199,11 +216,12 @@ function sumHTML(s){
   const off=valid(q)&&net(q)<num(q.price);
   return `<div><div class="nm">${esc(s.n)}</div><div class="ar">${esc(s.a)}</div></div>`+
    (valid(q)?`<div class="pr">${inr(net(q))}<small>${off?inr(num(q.price))+" before card":esc(new Date(q.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"}))}</small></div>`:`<div class="pr none">${st}</div>`)+
+   (s.p?`<a class="btn go call" href="${tel(s.p)}" aria-label="Call ${esc(s.n)}, ${esc(s.a)}">${ICON}Call</a>`:"<span></span>")+
    `<div class="tags">${t.join("")}</div>`}
 function edHTML(s){
   const q=quote(s.id),i=s.id,m=link(s.m),r=(k,v,l,on)=>`<label><input type="radio" name="${k}-${i}" id="${k}-${v}-${i}" data-q="${k}" value="${v}" ${on?"checked":""}>${l}</label>`,
   c=(k,v,l,x)=>`<label><input type="checkbox" id="${k}-${x}-${i}" data-l="${k}" value="${esc(v)}" ${q[k]?.includes(v)?"checked":""}>${l}</label>`;
-  return `<div class="wide row">${s.p?`<a class="btn go" href="tel:${esc(s.p.replace(/[^+\d]/g,""))}">Call ${esc(s.p)}</a><button type="button" data-act="num">Copy number</button>`:"<span>No phone number yet. Add it under Store details.</span>"}${m?`<a class="btn" href="${esc(m)}" target="_blank" rel="noopener">Open map</a>`:""}</div>
+  return `<div class="wide row">${s.p?`<a class="btn go" href="${tel(s.p)}">Call ${esc(nice(s.p))}</a><button type="button" data-act="num">Copy number</button>`:"<span>No phone number yet. Add it under Store details.</span>"}${m?`<a class="btn" href="${esc(m)}" target="_blank" rel="noopener">Open map</a>`:""}</div>
   <div><label class="lab" for="price-${i}">${view.chip} price, 16GB / 512GB (₹)</label><input type="text" inputmode="numeric" id="price-${i}" data-q="price" value="${esc(num(q.price)?num(q.price).toLocaleString("en-IN"):q.price)}" autocomplete="off"><p class="err"></p></div>
   <div><label class="lab" for="stat-${i}">Call status</label><select id="stat-${i}" data-q="stat">${STAT.map(x=>`<option value="${x[0]}" ${x[0]===(q.stat||"")?"selected":""}>${x[1]}</option>`).join("")}</select></div>
   <fieldset><legend>Credit card discount</legend><div class="tog">${r("cc","yes","Yes",q.cc==="yes")}${r("cc","no","No",q.cc==="no")}${r("cc","","Not asked",!q.cc)}</div></fieldset>
@@ -259,7 +277,7 @@ $("list").addEventListener("input",e=>{const t=e.target,d=t.closest("details.s")
   else return;
   sums()});
 $("list").addEventListener("focusout",e=>{if(e.target.dataset?.q==="price"||e.target.dataset?.q==="off"){const n=num(e.target.value);if(n)e.target.value=n.toLocaleString("en-IN")}});
-$("list").addEventListener("click",e=>{const a=e.target.dataset?.act;if(!a)return;const d=e.target.closest("details.s"),id=d.dataset.id,s=all().find(x=>x.id===id);
+$("list").addEventListener("click",e=>{const w=e.target.closest(".call");if(w){const d=w.closest("details.s");setTimeout(()=>{d.open=true},400);return}const a=e.target.dataset?.act;if(!a)return;const d=e.target.closest("details.s"),id=d.dataset.id,s=all().find(x=>x.id===id);
   if(a==="num")copy(s.p,"Number copied");
   if(a==="done"){d.open=false;d.firstElementChild.focus()}
   if(a==="del"){open.delete(id);edit(id,x=>{x.gone=true});list();toast(`${s.n} removed`,()=>{edit(id,x=>{delete x.gone});list()})}});
