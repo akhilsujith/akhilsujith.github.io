@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kochi MacBook prices</title>
+<meta name="claude:search" content="A price tracker for comparing the 15-inch MacBook Air (16GB, 512GB) across stores in Kochi. You call each store, then record its price, credit card discount, colours and variants in stock. A drawn MacBook at the top shows the lowest price for the colour you pick. Also a call list, store comparison or quote tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171b);--ink:light-dark(#15181c,#f1f3f5);--soft:light-dark(#555d66,#a9b1ba);--line:light-dark(#d5d9de,#343a42);--fill:light-dark(#f2f4f6,#1f242a);--act:light-dark(#0a4fd0,#8db6ff);--on:light-dark(#fff,#0c1626);--warn:light-dark(#b3261e,#ff9d94);
+--field:#a5cbe9;--fink:#0e1c29;--body1:#e6e8ea;--body2:#b9bdc2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-c=sky]{--field:#a5cbe9;--body1:#cfe0ee;--body2:#9bb6cc}
+:root[data-c=silver]{--field:#d3d6da;--fink:#17191c}
+:root[data-c=starlight]{--field:#ecd9b8;--fink:#2a2113;--body1:#f3e9d9;--body2:#cdbfa8}
+:root[data-c=midnight]{--field:#26303f;--fink:#f0f4fa;--body1:#465266;--body2:#151b26}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.band{padding-inline:max(16px,calc((100vw - 1080px)/2))}
+header{background:var(--field);color:var(--fink);padding-block:clamp(22px,4vw,44px) 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:end}
+.ctl{padding-bottom:clamp(24px,4vw,44px);display:grid;gap:18px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+fieldset{border:0;margin:0;padding:0}
+legend,.lab{font-size:14px;font-weight:600;padding:0;margin-bottom:6px;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label,.tog label{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid currentColor;font-weight:600;font-size:15px;cursor:pointer}
+.pick input,.tog input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+header .pick label:has(:checked){background:var(--fink);color:var(--field)}
+label:has(:focus-visible),button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.dot{width:18px;height:18px;border-radius:50%;border:1px solid #0005;flex:none;display:inline-block}
+.sky{background:#bcd3e6}.silver{background:#dfe1e3}.starlight{background:#efe2cc}.midnight{background:#2b3544;border-color:#fff8}
+.note{font-size:14px;max-width:46ch}
+/* laptop */
+.mac{width:100%;max-width:600px;justify-self:center}
+.scr{background:#0b0d10;border-radius:18px 18px 0 0;margin-inline:9%;padding:10px 10px 14px;position:relative}
+.scr::before{content:"";position:absolute;top:10px;left:50%;width:15%;height:12px;margin-left:-7.5%;background:#0b0d10;border-radius:0 0 6px 6px}
+.wall{border-radius:9px 9px 2px 2px;background:linear-gradient(160deg,#0a3aa8,#2f7fe0 60%,#8fd0ff);color:#fff;aspect-ratio:16/10;padding:8% 7% 6%;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.wall b{font-size:clamp(36px,6.4vw,66px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.wall span{font-weight:600;overflow-wrap:anywhere}
+.deck{height:22px;border-radius:3px 3px 16px 16px;background:linear-gradient(var(--body1),var(--body2));position:relative}
+.deck::before{content:"";position:absolute;left:50%;top:0;width:17%;height:8px;margin-left:-8.5%;border-radius:0 0 8px 8px;background:#0003}
+/* tools */
+.bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;padding-block:20px 14px;border-bottom:1px solid var(--line)}
+.bar>*{flex:0 1 auto}.bar .grow{flex:1 1 200px}
+input[type=text],input[type=tel],input[type=url],input[type=search],select,textarea{width:100%;min-height:44px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+textarea{min-height:72px;resize:vertical;display:block}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--act);border-color:var(--act);color:var(--on)}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--act);margin:0}
+#state{font-size:14px;color:var(--soft);padding-top:12px}
+#state.bad{color:var(--warn);font-weight:600}
+h2{font-size:24px;line-height:1.2;font-weight:800;margin:30px 0 4px}
+h2 small{font-size:15px;font-weight:500;color:var(--soft);margin-left:6px}
+/* stores */
+details.s{border-bottom:1px solid var(--line)}
+details.s>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;align-items:center}
+summary::-webkit-details-marker{display:none}
+.nm{font-weight:700;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.ar{color:var(--soft);font-size:14px}
+.pr{text-align:right;font-weight:800;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+.pr.none{font-size:15px;font-weight:600;color:var(--soft)}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;align-items:center}
+.tags:empty{display:none}
+.tags span{display:inline-flex;gap:5px;align-items:center}.tags .dot{width:14px;height:14px}
+.best{background:var(--act);color:var(--on);border-radius:6px;padding:1px 8px;font-weight:700}
+.no{color:var(--warn);font-weight:600}
+.dim .nm,.dim .pr{color:var(--soft)}
+.ed{background:var(--fill);border-radius:14px;padding:16px;margin-bottom:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ed .tog{display:flex;flex-wrap:wrap;gap:8px}
+.tog label{border-color:var(--line);background:var(--bg);border-radius:10px;font-size:15px}
+.tog label:has(:checked){border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);color:var(--act)}
+.err{color:var(--warn);font-size:14px;font-weight:600}.err:empty{display:none}
+.ed details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--act)}
+.sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#add{background:var(--fill);border-radius:14px;padding:16px;margin-top:16px}
+#add[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}#toast button{background:transparent;color:inherit;border-color:currentColor}
+footer{padding-block:28px 60px;color:var(--soft);font-size:14px}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.ctl{padding-bottom:0}.ed,.sub{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="top">
+  <div class="ctl">
+    <h1>15-inch MacBook Air prices in Kochi</h1>
+    <p>16GB memory, 512GB storage</p>
+    <fieldset><legend>Chip</legend><div class="pick" id="chips"></div></fieldset>
+    <fieldset><legend>Colour you want</legend><div class="pick" id="cols"></div></fieldset>
+    <p class="note" id="chipnote"></p>
+  </div>
+  <div class="mac" aria-live="polite">
+    <div class="scr"><div class="wall"><span id="b1">Lowest price</span><b id="b2">No prices yet</b><span id="b3"></span></div></div>
+    <div class="deck"></div>
+  </div>
+</div></header>
+<main class="band">
+  <div class="bar">
+    <div class="grow"><label class="lab" for="q">Find a store</label><input id="q" type="search" placeholder="Name or area" autocomplete="off"></div>
+    <div><label class="lab" for="sort">Order</label><select id="sort"><option value="mine">My list first</option><option value="low">Lowest price first</option></select></div>
+    <div><label class="lab" for="show">Show</label><select id="show"><option value="all">All stores</option><option value="todo">Still to call</option><option value="done">With a price</option><option value="cc">With card discount</option></select></div>
+    <label class="check" for="inc"><input id="inc" type="checkbox"> Subtract card discount</label>
+    <button id="addb" type="button">Add store</button>
+    <button id="copy" type="button">Copy prices</button>
+  </div>
+  <form id="add" hidden>
+    <div class="sub">
+      <div><label class="lab" for="an">Store name</label><input id="an" type="text" required></div>
+      <div><label class="lab" for="aa">Area</label><input id="aa" type="text"></div>
+      <div><label class="lab" for="ap">Phone</label><input id="ap" type="tel"></div>
+      <div><label class="lab" for="am">Google Maps link</label><input id="am" type="url"></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="go">Save store</button><button type="button" id="addx">Cancel</button></div>
+  </form>
+  <p id="state" role="status">Loading saved prices…</p>
+  <div id="list"></div>
+</main>
+<footer class="band"><p>Store numbers and addresses come from Google Maps listings. Prices are only what you enter after calling.</p></footer>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+<script>
+{
+/* mine:1 = from Akhil's own list, kept in the order it was sent */
+const STORES=[
+{mine:1,id:"aptronix-mg-road",n:"Aptronix",a:"MG Road, Shenoys",p:"+918044953830",m:"https://maps.app.goo.gl/CrRvaVmVbz83meSy7"},
+{mine:1,id:"iplanet-elamkulam",n:"iPlanet",a:"Elamkulam, SA Road",p:"+917397724507",m:"https://maps.app.goo.gl/7GsnAZK6s5aUNZZJ8"},
+{mine:1,id:"macpple",n:"Macpple",a:"Edappally, Pipeline Junction",p:"+919745599927",m:"https://maps.app.goo.gl/zVNFEB8Wmu5BvxsS8"},
+{mine:1,id:"imagine-forum",n:"iMagine, Forum Mall",a:"Maradu",p:"+918045262489",m:"https://maps.app.goo.gl/thPJqUttfaJGLrNo9"},
+{mine:1,id:"applon",n:"Applon",a:"Palarivattom",p:"+918592998111",m:"https://maps.app.goo.gl/Dmjw1QZGXcoj5wrQ6"},
+{mine:1,id:"igads-kaloor",n:"iGads",a:"Kaloor, Kathrikadavu",p:"+919539999667",m:"https://maps.app.goo.gl/5RyEcfGmscqZYauv7"},
+{mine:1,id:"croma-vyttila",n:"Croma",a:"Vyttila",p:"+916366941476",m:"https://maps.app.goo.gl/5hCKxgvCX6k8ByHz5"},
+{mine:1,id:"croma-tripunithura",n:"Croma",a:"Thrippunithura",p:"+916366760280",m:"https://maps.app.goo.gl/F8cpV9RRz9JiERuf7"},
+{mine:1,id:"croma-kalamassery",n:"Croma",a:"Kalamassery",p:"+916366941596",m:"https://maps.app.goo.gl/tjVjdGwmdudPAaCS6"},
+{mine:1,id:"rd-oberon",n:"Reliance Digital, Oberon Mall",a:"Edappally",p:"+918071889898",m:"https://maps.app.goo.gl/EGPfKJHFEFTVHqro7"},
+{mine:1,id:"rd-tripunithura",n:"Reliance Digital",a:"Thrippunithura",p:"+918071889720",m:"https://maps.app.goo.gl/94ZCiNVAD1Q6eDm1A"},
+{mine:1,id:"rd-kakkanad",n:"Reliance Digital",a:"Kakkanad, Thrikkakara",p:"+918071889724",m:"https://maps.app.goo.gl/EhBnXGAt5ox7HhA9A"},
+/* extra stores */
+{id:"imagine-lulu",n:"iMagine, Lulu Mall",a:"Edappally",p:"+918046999888",m:"https://www.google.com/maps?cid=4815182243595680308"},
+{id:"istore-menaka",n:"iStore",a:"Penta Menaka, Marine Drive",p:"+919744919901",m:"https://www.google.com/maps?cid=15712855362012488956"},
+{id:"gistore",n:"G-iStore",a:"MG Road, DD Junction",p:"+918504003004",m:"https://www.google.com/maps?cid=12451552506820744018"},
+{id:"lulu-connect",n:"Lulu Connect, Lulu Mall",a:"Edappally",p:"+914842727757",m:"https://www.google.com/maps?cid=16565798481346818969"},
+{id:"myg-future-edappally",n:"myG Future",a:"Edappally",p:"+918086776688",m:"https://www.google.com/maps?cid=3349530853748690588"},
+{id:"oxygen-edappally",n:"Oxygen Digital Shop",a:"Edappally",p:"+919020100100",m:"https://www.google.com/maps?cid=17929200289494919332"},
+{id:"oxygen-kadavanthra",n:"Oxygen Digital Shop",a:"Kadavanthra",p:"+919020100100",m:"https://www.google.com/maps?cid=15191394923752597459"},
+{id:"qrs-palarivattom",n:"QRS",a:"Palarivattom",p:"+919747948884",m:"https://www.google.com/maps?cid=13299821749358168831"},
+{id:"bismi-vyttila",n:"Bismi Connect",a:"Vyttila",p:"+919020700500",m:"https://www.google.com/maps?cid=9669074871172480135"}
+];
+const COLS=[["sky","Sky Blue"],["silver","Silver"],["starlight","Starlight"],["midnight","Midnight"]];
+const VARS=["16GB / 512GB","16GB / 1TB","24GB / 512GB","24GB / 1TB"];
+const STAT=[["","Not called yet"],["ok","Called"],["na","No answer"],["back","Call back later"],["out","Doesn't sell it"]];
+const NOTE={M6:"As of mid-December 2026 Apple had not announced an M6 MacBook Air. If a store quotes you a price, ask which chip it is.",M5:"The 15-inch Air on sale now. Prices you save here stay separate from M6."};
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const inr=n=>"₹"+n.toLocaleString("en-IN"),num=s=>+String(s??"").replace(/\.\d{0,2}$/,"").replace(/\D/g,"")||0;
+const KEY="kochi-macbook",PK=KEY+"-view",ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+let view=Object.assign({chip:"M6",col:"any",sort:"mine",show:"all",inc:true},ls.get(PK)),docs={},db=null,ready=false,undo=null,tt;
+const open=new Set(),timers={},busy={};
+
+/* data */
+const all=()=>[...STORES.map(s=>({...s,...docs[s.id]?.info})),...Object.entries(docs).filter(([,d])=>d.custom).map(([id,d])=>({id,mine:1,...d.info}))].filter(s=>!docs[s.id]?.gone);
+const quote=id=>docs[id]?.[view.chip]||{};
+const valid=q=>num(q.price)>=10000;
+const net=q=>num(q.price)-(view.inc&&q.cc==="yes"?Math.min(num(q.off),num(q.price)):0);
+const hasCol=q=>view.col==="any"||!!q.cols?.includes(view.col);
+const eligible=q=>valid(q)&&q.stat!=="out"&&hasCol(q);
+const best=()=>all().map(s=>[s,quote(s.id)]).filter(([,q])=>eligible(q)).sort((a,b)=>net(a[1])-net(b[1]))[0];
+const link=u=>/^https:\/\//.test(u||"")?u:"";
+
+function edit(id,fn){const d=structuredClone(docs[id]||{});fn(d);docs[id]=d;save(id)}
+function editQ(id,k,v){edit(id,d=>{const q=d[view.chip]=d[view.chip]||{};q[k]=v;q.at=Date.now();if(k==="price"&&v&&!q.stat)q.stat="ok"})}
+function save(id){
+  if(!db){say(ls.set(KEY,docs)?"Saved in this browser":"This browser is blocking storage, so changes will be lost when you close the page",!ls.get(KEY));return}
+  clearTimeout(timers[id]);say("Saving…");timers[id]=setTimeout(()=>push(id),500)}
+async function push(id){
+  if(busy[id]){busy[id]=2;return}
+  delete timers[id];busy[id]=1;
+  try{await db.doc("stores/"+id).set(docs[id]);if(busy[id]===1&&!Object.keys(timers).length)say("Saved")}
+  catch(e){say("Not saved. Check your connection, then change the field again.",true)}
+  const again=busy[id]===2;delete busy[id];if(again)push(id)}
+function say(t,bad){$("state").textContent=t;$("state").classList.toggle("bad",!!bad)}
+
+/* drawing */
+function sumHTML(s){
+  const q=quote(s.id),b=best(),st=STAT.find(x=>x[0]===(q.stat||""))[1],t=[];
+  if(b&&b[0].id===s.id)t.push('<span class="best">Lowest</span>');
+  else if(b&&eligible(q))t.push(`<span>${inr(net(q)-net(b[1]))} more than the lowest</span>`);
+  if(q.cc==="yes")t.push(`<span>Card discount${num(q.off)?" "+inr(num(q.off)):""}${q.bank?", "+esc(q.bank):""}</span>`);
+  if(q.cc==="no")t.push("<span>No card discount</span>");
+  if(q.cols?.length)t.push("<span>"+COLS.filter(c=>q.cols.includes(c[0])).map(c=>`<i class="dot ${c[0]}"></i>${c[1]}`).join(" ")+"</span>");
+  if(q.vars?.length)t.push(`<span>${VARS.filter(v=>q.vars.includes(v)).join(", ")}</span>`);
+  if(valid(q)&&!hasCol(q))t.push(`<span class="no">${COLS.find(c=>c[0]===view.col)[1]} not marked in stock</span>`);
+  const off=valid(q)&&net(q)<num(q.price);
+  return `<div><div class="nm">${esc(s.n)}</div><div class="ar">${esc(s.a)}</div></div>`+
+   (valid(q)?`<div class="pr">${inr(net(q))}<small>${off?inr(num(q.price))+" before card":esc(new Date(q.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"}))}</small></div>`:`<div class="pr none">${st}</div>`)+
+   `<div class="tags">${t.join("")}</div>`}
+function edHTML(s){
+  const q=quote(s.id),i=s.id,m=link(s.m),r=(k,v,l,on)=>`<label><input type="radio" name="${k}-${i}" id="${k}-${v}-${i}" data-q="${k}" value="${v}" ${on?"checked":""}>${l}</label>`,
+  c=(k,v,l,x)=>`<label><input type="checkbox" id="${k}-${x}-${i}" data-l="${k}" value="${esc(v)}" ${q[k]?.includes(v)?"checked":""}>${l}</label>`;
+  return `<div class="wide row">${s.p?`<a class="btn go" href="tel:${esc(s.p.replace(/[^+\d]/g,""))}">Call ${esc(s.p)}</a><button type="button" data-act="num">Copy number</button>`:"<span>No phone number yet. Add it under Store details.</span>"}${m?`<a class="btn" href="${esc(m)}" target="_blank" rel="noopener">Open map</a>`:""}</div>
+  <div><label class="lab" for="price-${i}">${view.chip} price, 16GB / 512GB (₹)</label><input type="text" inputmode="numeric" id="price-${i}" data-q="price" value="${esc(num(q.price)?num(q.price).toLocaleString("en-IN"):q.price)}" autocomplete="off"><p class="err"></p></div>
+  <div><label class="lab" for="stat-${i}">Call status</label><select id="stat-${i}" data-q="stat">${STAT.map(x=>`<option value="${x[0]}" ${x[0]===(q.stat||"")?"selected":""}>${x[1]}</option>`).join("")}</select></div>
+  <fieldset><legend>Credit card discount</legend><div class="tog">${r("cc","yes","Yes",q.cc==="yes")}${r("cc","no","No",q.cc==="no")}${r("cc","","Not asked",!q.cc)}</div></fieldset>
+  <div class="sub"><div><label class="lab" for="off-${i}">Discount (₹)</label><input type="text" inputmode="numeric" id="off-${i}" data-q="off" value="${esc(num(q.off)?num(q.off).toLocaleString("en-IN"):q.off)}" autocomplete="off"></div><div><label class="lab" for="bank-${i}">Bank or card</label><input type="text" id="bank-${i}" data-q="bank" value="${esc(q.bank)}" autocomplete="off"></div></div>
+  <fieldset><legend>Colours in stock</legend><div class="tog">${COLS.map(x=>c("cols",x[0],`<i class="dot ${x[0]}"></i>${x[1]}`,x[0])).join("")}</div></fieldset>
+  <fieldset><legend>Variants in stock</legend><div class="tog">${VARS.map((x,n)=>c("vars",x,x,n)).join("")}</div></fieldset>
+  <div class="wide"><label class="lab" for="note-${i}">Notes</label><textarea id="note-${i}" data-q="note" placeholder="Who you spoke to, exchange offer, delivery date">${esc(q.note)}</textarea></div>
+  <details class="wide"><summary>Store details</summary><div class="sub">
+  ${[["n","Store name","text"],["a","Area","text"],["p","Phone","tel"],["m","Google Maps link","url"]].map(f=>`<div><label class="lab" for="i${f[0]}-${i}">${f[1]}</label><input type="${f[2]}" id="i${f[0]}-${i}" data-i="${f[0]}" value="${esc(s[f[0]])}" autocomplete="off"></div>`).join("")}</div>
+  <div class="row" style="margin-top:12px"><button type="button" data-act="del">Remove store</button></div></details>
+  <div class="wide row"><button type="button" class="go" data-act="done">Done</button></div>`}
+function head(){
+  const b=best(),c=COLS.find(x=>x[0]===view.col);
+  document.documentElement.dataset.c=view.col;
+  $("b1").textContent=`Lowest ${view.chip} price${c?" in "+c[1]:""}`;
+  $("b2").textContent=b?inr(net(b[1])):"None yet";
+  const n=all().filter(s=>valid(quote(s.id))).length,tot=all().length;
+  $("b3").textContent=(b?`${b[0].n}${b[0].a?", "+b[0].a:""}. `:"")+`${n} of ${tot} stores priced`;
+  $("chipnote").textContent=NOTE[view.chip]}
+function list(){
+  const f=$("q").value.trim().toLowerCase();
+  let r=all().filter(s=>{const q=quote(s.id);
+    return (!f||(s.n+" "+s.a).toLowerCase().includes(f))&&(open.has(s.id)||view.show==="all"||(view.show==="todo"?!valid(q)&&!["ok","out"].includes(q.stat):view.show==="done"?valid(q):q.cc==="yes"))});
+  const card=s=>{const q=quote(s.id);return `<details class="s ${valid(q)&&!hasCol(q)||q.stat==="out"?"dim":""}" data-id="${esc(s.id)}" ${open.has(s.id)?"open":""}><summary>${sumHTML(s)}</summary><div class="ed">${open.has(s.id)?edHTML(s):""}</div></details>`};
+  const sec=(t,a)=>a.length?`<h2>${t}<small>${a.length}</small></h2>${a.map(card).join("")}`:"";
+  if(view.sort==="low"){const k=q=>eligible(q)?net(q):valid(q)?1e9+net(q):2e9;r.sort((a,b)=>k(quote(a.id))-k(quote(b.id)));$("list").innerHTML=sec("All stores",r)}
+  else $("list").innerHTML=sec("Your stores",r.filter(s=>s.mine))+sec("More stores in Kochi",r.filter(s=>!s.mine));
+  if(!r.length)$("list").innerHTML='<p style="padding:32px 0">No stores match. Clear the search or choose All stores.</p>';
+  head()}
+/* refresh the closed parts only, so a field being typed in keeps its focus */
+function sums(){for(const e of document.querySelectorAll("details.s")){const s=all().find(x=>x.id===e.dataset.id);if(!s)continue;const q=quote(s.id);e.firstElementChild.innerHTML=sumHTML(s);e.classList.toggle("dim",valid(q)&&!hasCol(q)||q.stat==="out")}head()}
+const typing=()=>document.activeElement?.closest?.(".ed");
+function toast(t,fn){$("tmsg").textContent=t;undo=fn;$("undo").hidden=!fn;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,6000)}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast("Copying was blocked by the browser")}}
+
+/* controls */
+$("chips").innerHTML=["M6","M5"].map(c=>`<label><input type="radio" name="chip" id="chip-${c}" value="${c}" ${view.chip===c?"checked":""}>${c}</label>`).join("");
+$("cols").innerHTML=[["any","Any"],...COLS].map(c=>`<label><input type="radio" name="col" id="col-${c[0]}" value="${c[0]}" ${view.col===c[0]?"checked":""}>${c[0]==="any"?"":`<i class="dot ${c[0]}"></i>`}${c[1]}</label>`).join("");
+$("sort").value=view.sort;$("show").value=view.show;$("inc").checked=view.inc;
+const setV=(k,v)=>{view[k]=v;ls.set(PK,view);if(ready)list()};
+$("chips").onchange=e=>setV("chip",e.target.value);$("cols").onchange=e=>setV("col",e.target.value);
+$("sort").onchange=e=>setV("sort",e.target.value);$("show").onchange=e=>setV("show",e.target.value);$("inc").onchange=e=>setV("inc",e.target.checked);
+$("q").oninput=()=>ready&&list();
+$("undo").onclick=()=>{undo?.();$("toast").hidden=true};
+$("list").addEventListener("toggle",e=>{const d=e.target;if(!d.matches("details.s"))return;const id=d.dataset.id,s=all().find(x=>x.id===id);
+  if(d.open){open.add(id);if(s&&!d.lastElementChild.innerHTML)d.lastElementChild.innerHTML=edHTML(s)}else if(open.delete(id))list()},true);
+$("list").addEventListener("input",e=>{const t=e.target,d=t.closest("details.s");if(!d)return;const id=d.dataset.id;
+  if(t.dataset.q){editQ(id,t.dataset.q,t.value);
+    if(t.dataset.q==="price"){$("stat-"+id).value=quote(id).stat||"";t.nextElementSibling.textContent=t.value.trim()&&!valid(quote(id))?"Type the full price, such as 144900":""}
+    if(t.dataset.q==="off"&&num(t.value)&&quote(id).cc!=="yes"){editQ(id,"cc","yes");$("cc-yes-"+id).checked=true}}
+  else if(t.dataset.l)editQ(id,t.dataset.l,[...d.querySelectorAll(`[data-l=${t.dataset.l}]:checked`)].map(x=>x.value));
+  else if(t.dataset.i)edit(id,x=>{x.info={...x.info,[t.dataset.i]:t.value}});
+  else return;
+  sums()});
+$("list").addEventListener("focusout",e=>{if(e.target.dataset?.q==="price"||e.target.dataset?.q==="off"){const n=num(e.target.value);if(n)e.target.value=n.toLocaleString("en-IN")}});
+$("list").addEventListener("click",e=>{const a=e.target.dataset?.act;if(!a)return;const d=e.target.closest("details.s"),id=d.dataset.id,s=all().find(x=>x.id===id);
+  if(a==="num")copy(s.p,"Number copied");
+  if(a==="done"){d.open=false;d.firstElementChild.focus()}
+  if(a==="del"){open.delete(id);edit(id,x=>{x.gone=true});list();toast(`${s.n} removed`,()=>{edit(id,x=>{delete x.gone});list()})}});
+$("addb").onclick=()=>{$("add").hidden=false;$("an").focus()};$("addx").onclick=()=>{$("add").reset();$("add").hidden=true};
+$("add").onsubmit=e=>{e.preventDefault();if(!ready)return;const id="own-"+Date.now().toString(36);
+  edit(id,d=>{d.custom=true;d.info={n:$("an").value.trim(),a:$("aa").value.trim(),p:$("ap").value.trim(),m:$("am").value.trim()}});
+  open.add(id);$("add").reset();$("add").hidden=true;$("q").value="";list();document.querySelector(`[data-id="${id}"]`).scrollIntoView({block:"center"})};
+$("copy").onclick=()=>{const r=all().map(s=>[s,quote(s.id)]).filter(x=>valid(x[1])).sort((a,b)=>net(a[1])-net(b[1]));
+  if(!r.length)return toast("No prices to copy yet");
+  copy(`15-inch MacBook Air ${view.chip}, 16GB/512GB, Kochi\n`+r.map(([s,q],n)=>`${n+1}. ${s.n}${s.a?" ("+s.a+")":""}: ${inr(num(q.price))}${q.cc==="yes"?`, card discount${num(q.off)?" "+inr(num(q.off)):""}${q.bank?" "+q.bank:""}`:""}${q.cols?.length?", "+COLS.filter(c=>q.cols.includes(c[0])).map(c=>c[1]).join("/"):""}`).join("\n"),"Prices copied")};
+
+/* start: shared database when opened in Claude, this browser's storage anywhere else */
+function local(msg){docs=ls.get(KEY)||{};ready=true;say(msg);list()}
+async function start(old){
+  (old.open||[]).forEach(i=>open.add(i));
+  if(old.add?.some(Boolean)){["an","aa","ap","am"].forEach((i,n)=>$(i).value=old.add[n]);$("add").hidden=false}
+  if(!window.claude?.use)return local("Prices are saved in this browser only");
+  const slow=setTimeout(()=>say("Still connecting to your saved prices. Reload the page if this doesn't clear.",true),10000);
+  const d=await window.claude.use("db").catch(()=>null);
+  if(!d){clearTimeout(slow);return local("Prices are saved in this browser only")}
+  db=d;
+  db.collection("stores").onSnapshot(snap=>{
+    if(!ready&&snap.metadata?.fromCache)return;
+    clearTimeout(slow);
+    const next={};snap.docs.forEach(x=>next[x.id]=x.data());
+    for(const id in docs)if(timers[id]||busy[id])next[id]=docs[id];
+    docs=next;
+    if(!ready){ready=true;say("Prices are saved to your Claude account");list()}
+    else if(typing())sums();else list()
+  },()=>{clearTimeout(slow);say("Couldn't load your saved prices. Reload the page to try again.",true)})}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({open:[...open],add:["an","aa","ap","am"].map(i=>$(i).value)}));
+hot?.ready?hot.ready(x=>start(x||{})):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
